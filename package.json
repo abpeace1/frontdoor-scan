@@ -1,14 +1,14 @@
 {
-  "name": "frontdoor",
+  "name": "frontdoor-scan",
   "version": "0.1.0",
   "description": "Zero-install front door: paste a public repo URL and get a static security report (RLS policies, client-side secrets, web footguns, risky dependencies)",
   "bin": {
-    "frontdoor": "./bin/frontdoor.js"
+    "frontdoor-scan": "./bin/frontdoor-scan.js"
   },
   "type": "module",
   "scripts": {
-    "start": "node bin/frontdoor.js",
-    "test": "node bin/frontdoor.js test/fixtures/bad-app"
+    "start": "node bin/frontdoor-scan.js",
+    "test": "node bin/frontdoor-scan.js test/fixtures/bad-app"
   },
   "keywords": [
     "security",
@@ -22,7 +22,8 @@
     "static-analysis",
     "cors",
     "xss",
-    "supply-chain"
+    "supply-chain",
+    "frontdoor"
   ],
   "author": "AB PEACE",
   "license": "MIT",
@@ -38,10 +39,10 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pman369/frontdoor.git"
+    "url": "git+https://github.com/abpeace1/frontdoor-scan.git"
   },
   "bugs": {
-    "url": "https://github.com/pman369/frontdoor/issues"
+    "url": "https://github.com/abpeace1/frontdoor-scan/issues"
   },
-  "homepage": "https://github.com/pman369/frontdoor#readme"
+  "homepage": "https://github.com/abpeace1/frontdoor-scan#readme"
 }

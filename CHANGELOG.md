@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Initial release
-- Zero-dependency CLI (`npx frontdoor <url-or-path>`)
+- Zero-dependency CLI (`npx frontdoor-scan <url-or-path>`)
 - Client-side secret detection (Supabase service_role, Stripe, OpenAI, Anthropic, AWS, GitHub tokens, private keys, DB URLs, JWT secrets, etc.)
 - RLS policy analysis in SQL migrations (missing ENABLE, USING(true), no policies after enable, BYPASSRLS, public storage)
 - Web / API security checks (open CORS, credentials + wildcard, XSS sinks, eval, localStorage tokens)

@@ -16,7 +16,7 @@ export function printReport(result) {
   const { meta, score, findings, summary } = result;
 
   console.log();
-  console.log('  frontdoor  ·  static security report');
+  console.log('  frontdoor-scan  ·  static security report');
   console.log('  ────────────────────────────────────────');
   console.log(`  Target   : ${meta.source}`);
   console.log(`  Scanned  : ${meta.filesScanned} files · ${meta.scannedAt}`);
