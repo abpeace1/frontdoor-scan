@@ -1,0 +1,47 @@
+{
+  "name": "frontdoor",
+  "version": "0.1.0",
+  "description": "Zero-install front door: paste a public repo URL and get a static security report (RLS policies, client-side secrets, web footguns, risky dependencies)",
+  "bin": {
+    "frontdoor": "./bin/frontdoor.js"
+  },
+  "type": "module",
+  "scripts": {
+    "start": "node bin/frontdoor.js",
+    "test": "node bin/frontdoor.js test/fixtures/bad-app"
+  },
+  "keywords": [
+    "security",
+    "cli",
+    "rls",
+    "supabase",
+    "secrets",
+    "dependencies",
+    "vibe-coding",
+    "npx",
+    "static-analysis",
+    "cors",
+    "xss",
+    "supply-chain"
+  ],
+  "author": "AB PEACE",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pman369/frontdoor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pman369/frontdoor/issues"
+  },
+  "homepage": "https://github.com/pman369/frontdoor#readme"
+}
