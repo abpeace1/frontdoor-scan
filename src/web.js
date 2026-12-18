@@ -1,6 +1,179 @@
 import { readFile } from 'fs/promises';
 import { relative } from 'path';
 
+function maskRegexLiterals(content) {
+  let quote = null;
+  let escaped = false;
+  let masked = '';
+
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    const next = content[i + 1];
+
+    if (quote) {
+      masked += ch;
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      masked += ch;
+      continue;
+    }
+
+    if (ch === '/' && next === '/') {
+      masked += '  ';
+      i++;
+      while (i + 1 < content.length) {
+        i++;
+        if (content[i] === '\n') {
+          masked += '\n';
+          break;
+        }
+        masked += ' ';
+      }
+      continue;
+    }
+
+    if (ch === '/' && next === '*') {
+      masked += '  ';
+      i++;
+      while (i + 1 < content.length) {
+        i++;
+        if (content[i - 1] === '*' && content[i] === '/') {
+          masked += '  ';
+          i++;
+          break;
+        }
+        masked += content[i] === '\n' ? '\n' : ' ';
+      }
+      continue;
+    }
+
+    if (ch === '/') {
+      let closing = i + 1;
+      let inCharClass = false;
+      while (closing < content.length) {
+        if (content[closing] === '\\') {
+          closing += 2;
+          continue;
+        }
+        if (content[closing] === '[') inCharClass = true;
+        if (content[closing] === ']') inCharClass = false;
+        if (content[closing] === '/' && !inCharClass) break;
+        if (content[closing] === '\n') break;
+        closing++;
+      }
+
+      if (closing < content.length && content[closing] === '/') {
+        closing++;
+        while (closing < content.length && /[a-z]/i.test(content[closing])) closing++;
+        masked += ' '.repeat(closing - i);
+        i = closing - 1;
+        continue;
+      }
+    }
+
+    masked += ch;
+  }
+
+  return masked;
+}
+
+function maskStringsAndRegexLiterals(content) {
+  let quote = null;
+  let escaped = false;
+  let masked = '';
+
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    const next = content[i + 1];
+
+    if (quote) {
+      if (escaped) {
+        escaped = false;
+        masked += ' ';
+      } else if (ch === '\\') {
+        escaped = true;
+        masked += ' ';
+      } else if (ch === quote) {
+        quote = null;
+        masked += ' ';
+      } else if (ch === '\n') {
+        masked += '\n';
+      } else {
+        masked += ' ';
+      }
+      continue;
+    }
+
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      masked += ' ';
+      continue;
+    }
+
+    if (ch === '/' && next === '/') {
+      masked += '  ';
+      i++;
+      while (i + 1 < content.length) {
+        i++;
+        if (content[i] === '\n') {
+          masked += '\n';
+          break;
+        }
+        masked += ' ';
+      }
+      continue;
+    }
+
+    if (ch === '/' && next === '*') {
+      masked += '  ';
+      i++;
+      while (i + 1 < content.length) {
+        i++;
+        if (content[i - 1] === '*' && content[i] === '/') {
+          masked += '  ';
+          i++;
+          break;
+        }
+        masked += content[i] === '\n' ? '\n' : ' ';
+      }
+      continue;
+    }
+
+    if (ch === '/') {
+      let closing = i + 1;
+      let inCharClass = false;
+      while (closing < content.length) {
+        if (content[closing] === '\\') {
+          closing += 2;
+          continue;
+        }
+        if (content[closing] === '[') inCharClass = true;
+        if (content[closing] === ']') inCharClass = false;
+        if (content[closing] === '/' && !inCharClass) break;
+        if (content[closing] === '\n') break;
+        closing++;
+      }
+      if (closing < content.length && content[closing] === '/') {
+        closing++;
+        while (closing < content.length && /[a-z]/i.test(content[closing])) closing++;
+        masked += ' '.repeat(closing - i);
+        i = closing - 1;
+        continue;
+      }
+    }
+
+    masked += ch;
+  }
+
+  return masked;
+}
+
 /**
  * Static checks for common web / API security footguns that show up in vibe-coded apps.
  */
@@ -11,16 +184,17 @@ const WEB_RULES = [
     title: 'Overly permissive CORS (origin: *)',
     test: (content, rel) => {
       const findings = [];
+      const searchable = maskRegexLiterals(content);
       // Common patterns in Express, Next.js, Hono, Fastify, etc.
       const patterns = [
         /Access-Control-Allow-Origin['"\s:=]+['"]?\*['"]?/i,
-        /origin\s*:\s*['"]?\*['"]?/i,
+        /origin\s*:\s*['"]\*['"]/i,
         /cors\(\s*\{\s*origin\s*:\s*true/i,
         /cors\(\s*\{\s*origin\s*:\s*['"]?\*['"]?/i,
       ];
       for (const re of patterns) {
-        if (re.test(content)) {
-          const line = content.split('\n').findIndex(l => re.test(l)) + 1 || 1;
+        if (re.test(searchable)) {
+          const line = searchable.split('\n').findIndex(l => re.test(l)) + 1 || 1;
           findings.push({
             line,
             message: 'CORS appears to allow any origin (*). Combined with credentials this lets any website act as your users.',
@@ -76,10 +250,11 @@ const WEB_RULES = [
     test: (content, rel) => {
       const findings = [];
       if (!/\.(js|jsx|ts|tsx|mjs|cjs)$/i.test(rel)) return findings;
+      const searchable = maskStringsAndRegexLiterals(content);
       const re = /\beval\s*\(|new\s+Function\s*\(/g;
       let m;
-      while ((m = re.exec(content)) !== null) {
-        const line = content.slice(0, m.index).split('\n').length;
+      while ((m = re.exec(searchable)) !== null) {
+        const line = searchable.slice(0, m.index).split('\n').length;
         findings.push({
           line,
           message: 'eval() or new Function() detected. This is a common injection vector.',

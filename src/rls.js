@@ -151,6 +151,7 @@ export async function scanRls(root, walk) {
     }
 
     const rel = relative(root, file);
+    if (/\.(test|spec|example|sample|mock)\./i.test(rel) || /__tests__|__mocks__|fixtures/i.test(rel)) continue;
 
     for (const rule of RLS_RULES) {
       const hits = rule.test(content);

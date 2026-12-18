@@ -32,6 +32,7 @@ export async function scanDeps(root, walk) {
     }
 
     const rel = relative(root, pkgPath);
+    if (/\.(test|spec|example|sample|mock)\./i.test(rel) || /__tests__|__mocks__|fixtures/i.test(rel)) continue;
     const allDeps = {
       ...(pkg.dependencies || {}),
       ...(pkg.devDependencies || {}),
